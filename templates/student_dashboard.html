@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Panel de estudiante</h2>
+<table>
+  <tr><th>Examen</th><th>Duración</th><th>Estado</th><th>Acción</th></tr>
+  {% for exam in exams %}
+  <tr>
+    <td>{{ exam.title }}</td>
+    <td>{{ exam.duration_minutes }} min</td>
+    <td>{{ exam.my_status or 'No iniciado' }}</td>
+    <td>
+      {% if exam.my_status == 'submitted' %}
+        Entregado
+      {% elif exam.my_status == 'cancelled' %}
+        Cancelado por abandono
+      {% else %}
+        <a href="{{ url_for('start_exam', exam_id=exam.id) }}">Iniciar / continuar</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
