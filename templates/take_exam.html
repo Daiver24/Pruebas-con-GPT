@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ exam.title }}</h2>
+<p><strong>Regla anti-trampa:</strong> si minimizas, cambias de pestaña o sales de la página, el examen se cancela automáticamente.</p>
+<form id="exam-form" method="post" action="{{ url_for('submit_exam', exam_id=exam.id, submission_id=submission.id) }}">
+  {% for q in questions %}
+    <fieldset data-question>
+      <legend>{{ loop.index }}. {{ q.text }} ({{ q.points }} pt)</legend>
+      {% if q.image_url %}<img src="{{ q.image_url }}" alt="Imagen pregunta" style="max-width:300px">{% endif %}
+      {% for opt in ['A','B','C','D'] %}
+        <label>
+          <input type="radio" name="q_{{ q.id }}" value="{{ opt }}">
+          {{ opt }} - {{ q['option_' + opt.lower()] }}
+        </label>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+
+  <button type="submit">Entregar ahora</button>
+  <p id="ready-msg"></p>
+</form>
+
+<script>
+(function(){
+  const cancelUrl = "{{ url_for('cancel_exam', exam_id=exam.id, submission_id=submission.id) }}";
+  let cancelled = false;
+
+  const cancelExam = (reason) => {
+    if (cancelled) return;
+    cancelled = true;
+    navigator.sendBeacon(cancelUrl, new URLSearchParams({reason}));
+    alert("Examen cancelado: " + reason);
+    window.location.href = "{{ url_for('student_dashboard') }}";
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') cancelExam('Cambio de pestaña o minimización detectada');
+  });
+
+  window.addEventListener('blur', () => cancelExam('Pérdida de foco detectada'));
+  window.addEventListener('pagehide', () => cancelExam('Salida de la página detectada'));
+
+  const form = document.getElementById('exam-form');
+  const readyMsg = document.getElementById('ready-msg');
+  const checkReady = () => {
+    const all = Array.from(document.querySelectorAll('[data-question]')).every(fs => fs.querySelector('input[type="radio"]:checked'));
+    readyMsg.textContent = all
+      ? '¡Ya respondiste todo! Puedes entregar inmediatamente sin esperar tiempo.'
+      : 'Puedes entregar en cualquier momento, incluso antes del tiempo límite.';
+  };
+  form.addEventListener('change', checkReady);
+  checkReady();
+})();
+</script>
+{% endblock %}

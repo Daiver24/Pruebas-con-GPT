@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Registro</h2>
+<form method="post">
+  <label>Nombre</label>
+  <input name="name" required>
+  <label>Correo</label>
+  <input name="email" type="email" required>
+  <label>Contraseña</label>
+  <input name="password" type="password" required>
+  <label>Rol</label>
+  <select name="role" required>
+    <option value="student">Estudiante</option>
+    <option value="admin">Administrador/Profesor</option>
+  </select>
+  <button type="submit">Crear cuenta</button>
+</form>
+{% endblock %}

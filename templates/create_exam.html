@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Crear examen</h2>
+<form method="post">
+  <label>Título</label>
+  <input name="title" required>
+  <label>Descripción</label>
+  <textarea name="description"></textarea>
+  <label>Duración (minutos)</label>
+  <input name="duration_minutes" type="number" min="1" value="30">
+
+  <label>Modo de creación</label>
+  <select name="builder_mode">
+    <option value="manual">Personalizado por profesor</option>
+    <option value="ai">Generar con IA (plantilla base)</option>
+  </select>
+
+  <p><strong>Manual:</strong> una pregunta por línea con formato:<br>
+  pregunta|A|B|C|D|correcta(A-D)|image_url|puntos</p>
+  <textarea name="manual_questions" rows="8"></textarea>
+
+  <p><strong>IA:</strong></p>
+  <label>Tema</label>
+  <input name="ai_topic" value="Matemáticas">
+  <label>Cantidad</label>
+  <input name="ai_count" type="number" min="1" max="20" value="5">
+
+  <button type="submit">Guardar examen</button>
+</form>
+{% endblock %}

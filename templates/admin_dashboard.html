@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Panel de administrador</h2>
+<p><a href="{{ url_for('create_exam') }}">Crear examen</a> | <a href="{{ url_for('export_grades') }}">Exportar notas CSV</a></p>
+
+<h3>Exámenes</h3>
+<table>
+  <tr><th>Título</th><th>Duración</th><th>Preguntas</th><th>Publicado</th><th>Acciones</th></tr>
+  {% for exam in exams %}
+  <tr>
+    <td>{{ exam.title }}</td>
+    <td>{{ exam.duration_minutes }} min</td>
+    <td>{{ exam.question_count }}</td>
+    <td>{{ 'Sí' if exam.published else 'No' }}</td>
+    <td>
+      <a href="{{ url_for('edit_exam', exam_id=exam.id) }}">Editar</a>
+      <a href="{{ url_for('publish_exam', exam_id=exam.id) }}">{{ 'Despublicar' if exam.published else 'Publicar' }}</a>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Intentos</h3>
+<table>
+  <tr><th>Examen</th><th>Estudiante</th><th>Estado</th><th>Puntaje</th><th>Motivo cancelación</th></tr>
+  {% for s in submissions %}
+  <tr>
+    <td>{{ s.title }}</td><td>{{ s.student_name }}</td><td>{{ s.status }}</td>
+    <td>{{ s.score }}/{{ s.max_score }}</td><td>{{ s.cancel_reason or '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
